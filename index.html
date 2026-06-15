@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Renny's Command Center</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"><div class="shortcut-hint" id="kbHint">Press <kbd>1-9</kbd> for sections · <kbd>/</kbd> search · <kbd>?</kbd> help</div>
-</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<div class="shortcut-hint" id="kbHint">Press <kbd>1-9</kbd> for sections · <kbd>/</kbd> search · <kbd>?</kbd> help</div>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -443,6 +443,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
       </div>
     </div>
   </div>
+  </div><!-- /sec-strathmore -->
   <div class="section" id="sec-projects">
     <div class="section-title" onclick="toggleCollapse('sec-projects')">🏗️ Projects</div><div class="section-body" id="sec-projects-body">
     <div class="grid-4">
@@ -1568,7 +1569,6 @@ function renderCharts(){
   ch+='</div>';
   checklist.innerHTML=ch;
 })();
-<div class="shortcut-hint" id="kbHint">Press <kbd>1-9</kbd> for sections · <kbd>/</kbd> search · <kbd>?</kbd> help</div><!-- /section-body --></div>
 
 // ========== THEME TOGGLE ==========
 (function(){
