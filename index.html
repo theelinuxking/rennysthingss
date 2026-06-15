@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renny's Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a12;--bg2:#0f0f1a;--card:#12121e;--card2:#1a1a2e;--border:#2a2a4a;
+  --text:#e8e8f8;--muted:#7878a8;--purple:#a78bfa;--pink:#f472b6;
+  --green:#34d399;--yellow:#fbbf24;--red:#f87171;--blue:#60a5fa;
+  --cyan:#22d3ee;--orange:#fb923c;--glass:rgba(255,255,255,0.03);
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* COVER */
+#cover{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:40px 20px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%,rgba(167,139,250,0.12) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 70%,rgba(244,114,182,0.08) 0%,transparent 50%),
+             radial-gradient(ellipse at 20% 80%,rgba(34,211,238,0.06) 0%,transparent 50%),
+             var(--bg);
+}
+#cover::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:
+    radial-gradient(1px 1px at 10% 20%,rgba(167,139,250,0.4),transparent),
+    radial-gradient(1px 1px at 30% 60%,rgba(244,114,182,0.3),transparent),
+    radial-gradient(1px 1px at 50% 10%,rgba(34,211,238,0.3),transparent),
+    radial-gradient(1px 1px at 70% 40%,rgba(167,139,250,0.3),transparent),
+    radial-gradient(1px 1px at 90% 80%,rgba(244,114,182,0.3),transparent),
+    radial-gradient(1px 1px at 15% 85%,rgba(52,211,153,0.3),transparent),
+    radial-gradient(1px 1px at 85% 15%,rgba(251,191,36,0.3),transparent);
+  background-size:200px 200px;animation:stars 8s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes stars{0%{opacity:0.5;transform:scale(1)}100%{opacity:1;transform:scale(1.02)}}
+.cover-content{position:relative;z-index:1;max-width:700px}
+.cover-emoji{font-size:5rem;margin-bottom:20px;animation:float 3s ease-in-out infinite;display:inline-block}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+.cover-title{
+  font-size:3.5em;font-weight:800;margin-bottom:10px;
+  background:linear-gradient(135deg,var(--purple),var(--pink),var(--cyan));
+  background-size:200% 200%;animation:gradient-shift 4s ease infinite;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px;
+}
+@keyframes gradient-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.cover-sub{font-size:1.2em;color:var(--muted);margin-bottom:8px;font-weight:300}
+.cover-tagline{font-size:0.95em;color:var(--purple);margin-bottom:40px;opacity:0.8}
+.cover-stats{display:flex;justify-content:center;gap:30px;margin-bottom:40px;flex-wrap:wrap}
+.cover-stat{text-align:center}
+.cover-stat .num{font-size:2em;font-weight:700;background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.cover-stat .lbl{font-size:0.75em;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.enter-btn{
+  display:inline-flex;align-items:center;gap:10px;padding:20px 48px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  color:#fff;border:none;border-radius:50px;font-size:1.2em;font-weight:600;
+  cursor:pointer;transition:all 0.3s;box-shadow:0 8px 30px rgba(167,139,250,0.3);text-decoration:none;
+  min-height:56px;min-width:200px;justify-content:center;
+}
+.enter-btn:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(167,139,250,0.5)}
+.enter-btn:active{transform:translateY(0)}
+.cover-footer{position:absolute;bottom:20px;color:var(--muted);font-size:0.8em;opacity:0.5}
+
+/* DASHBOARD */
+/* ========== QUOTE BANNER ========== */
+#quote-banner{
+  position:relative;padding:48px 24px;text-align:center;overflow:hidden;
+  background:linear-gradient(135deg,rgba(167,139,250,0.08),rgba(244,114,182,0.06),rgba(34,211,238,0.04));
+  border-top:1px solid rgba(167,139,250,0.15);border-bottom:1px solid rgba(167,139,250,0.15);
+}
+#quote-banner .quote-text{
+  font-size:1.15rem;font-style:italic;letter-spacing:0.02em;
+  color:var(--text);opacity:0;transform:translateY(12px);
+  animation:quoteFadeIn 1.2s ease-out 0.3s forwards;
+  max-width:720px;margin:0 auto;line-height:1.7;
+}
+#quote-banner .quote-text strong{color:var(--purple)}
+#quote-banner .quote-author{
+  margin-top:14px;font-size:0.82rem;color:var(--muted);text-transform:uppercase;
+  letter-spacing:0.12em;opacity:0;transform:translateY(8px);
+  animation:quoteFadeIn 1s ease-out 1s forwards;
+}
+#quote-banner .quote-mark{
+  position:absolute;font-size:6rem;font-family:Georgia,serif;
+  color:rgba(167,139,250,0.07);top:-10px;left:24px;line-height:1;
+}
+@keyframes quoteFadeIn{to{opacity:1;transform:translateY(0)}}
+#quote-glow{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:400px;height:120px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(167,139,250,0.12),transparent 70%);
+  animation:glowPulse 4s ease-in-out infinite;pointer-events:none;
+}
+@keyframes glowPulse{0%,100%{opacity:0.4;transform:translate(-50%,-50%) scale(1)}50%{opacity:0.8;transform:translate(-50%,-50%) scale(1.15)}}
+
+#dashboard{display:none;padding:20px;max-width:1400px;margin:0 auto}
+
+/* TOGGLES */
+.toggle-bar{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:25px;padding:15px;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  position:sticky;top:10px;z-index:100;
+}
+.toggle-label{font-size:0.85em;color:var(--muted);width:100%;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.toggle-btn{
+  padding:8px 18px;border-radius:25px;border:1px solid var(--border);
+  background:var(--card2);color:var(--muted);font-size:0.85em;cursor:pointer;
+  transition:all 0.2s;font-weight:500;
+}
+.toggle-btn:hover{border-color:var(--purple);color:var(--text)}
+.toggle-btn.active{
+  background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(244,114,182,0.2));
+  border-color:var(--purple);color:var(--text);
+  box-shadow:0 2px 10px rgba(167,139,250,0.2);
+}
+
+/* SECTIONS */
+.section{margin-bottom:30px;animation:fadeIn 0.5s ease}
+.section.hidden{display:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.section-title{
+  font-size:1.2em;font-weight:700;margin-bottom:15px;padding-bottom:10px;
+  border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(90deg,var(--purple),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* CARDS & STATS */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:15px}
+.card{
+  background:linear-gradient(135deg,rgba(18,18,30,0.9),rgba(26,26,46,0.7));
+  border:1px solid var(--border);border-radius:16px;padding:22px;
+  position:relative;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,0.3)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));opacity:0.7}
+.card h3{font-size:0.95em;margin-bottom:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:25px}
+.stat{background:var(--glass);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:16px;text-align:center;transition:transform 0.2s}
+.stat:hover{transform:scale(1.03)}
+.stat .value{font-size:1.7em;font-weight:800;line-height:1.2}
+.stat .label{font-size:0.65em;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:0.8px;font-weight:600}
+.chart-container{position:relative;height:240px;margin-top:8px}
+.chart-container.tall{height:280px}
+.kpi-item{margin-bottom:16px}.kpi-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.85em;flex-wrap:wrap;gap:4px}
+.kpi-label{color:var(--muted)}
+.kpi-value{font-weight:700}
+.progress-bar{height:10px;background:rgba(255,255,255,0.05);border-radius:5px;overflow:hidden}
+.progress-bar .fill{height:100%;border-radius:5px;transition:width 1.5s cubic-bezier(0.4,0,0.2,1)}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:0.7em;font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+.badge.active{background:rgba(52,211,153,0.15);color:var(--green)}
+.badge.paused{background:rgba(251,191,36,0.15);color:var(--yellow)}
+.badge.done{background:rgba(96,165,250,0.15);color:var(--blue)}
+.badge.next{background:rgba(167,139,250,0.15);color:var(--purple)}
+.badge.hold{background:rgba(120,120,168,0.15);color:var(--muted)}
+.pillar-list{display:flex;flex-direction:column;gap:6px}
+.pillar-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--glass);border-radius:10px;font-size:0.88em;border:1px solid rgba(255,255,255,0.03)}
+.pillar-name{color:var(--text)}
+.upcoming-list{display:flex;flex-direction:column;gap:5px;max-height:380px;overflow-y:auto;padding-right:4px}
+.upcoming-row{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--glass);border-radius:10px;font-size:0.84em;border:1px solid rgba(255,255,255,0.03);transition:background 0.2s}
+.upcoming-row:hover{background:rgba(167,139,250,0.05)}
+.upcoming-date{min-width:75px;color:var(--cyan);font-weight:700;font-size:0.75em}
+.upcoming-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upcoming-days{min-width:45px;text-align:right;color:var(--muted);font-size:0.75em}
+.upcoming-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:0.85em}
+.upcoming-date{color:var(--muted);min-width:90px;font-size:0.8em}
+.upcoming-title{flex:1;color:var(--text)}
+.upcoming-days{color:var(--cyan);font-size:0.75em;min-width:40px;text-align:right}
+.cat-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.refresh-btn{
+  position:fixed;bottom:25px;right:25px;width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  border:none;color:#fff;font-size:1.5em;cursor:pointer;
+  box-shadow:0 6px 20px rgba(167,139,250,0.4);transition:all 0.3s;
+  display:flex;align-items:center;justify-content:center;
+}
+.refresh-btn:hover{transform:scale(1.1) rotate(30deg);box-shadow:0 8px 30px rgba(167,139,250,0.6)}
+.refresh-btn:active{transform:scale(0.95)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+@media(max-width:768px){
+  .cover-title{font-size:2.2em}.cover-stats{gap:15px}.cover-stat .num{font-size:1.5em}
+  .grid-2,.grid-4{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(3,1fr)}
+  .toggle-bar{position:relative;top:0}
+}
+.stat,.card{animation:fadeIn 0.4s ease backwards}
+.stat:nth-child(1){animation-delay:0.05s}.stat:nth-child(2){animation-delay:0.1s}
+.stat:nth-child(3){animation-delay:0.15s}.stat:nth-child(4){animation-delay:0.2s}
+.stat:nth-child(5){animation-delay:0.25s}.stat:nth-child(6){animation-delay:0.3s}
+.stat:nth-child(7){animation-delay:0.35s}.stat:nth-child(8){animation-delay:0.4s}
+.stat:nth-child(9){animation-delay:0.45s}.stat:nth-child(10){animation-delay:0.5s}
+.stat:nth-child(11){animation-delay:0.55s}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div id="cover">
+  <div class="cover-content">
+    <div class="cover-emoji">🎯</div>
+    <h1 class="cover-title">Renny's Command Center</h1>
+    <p class="cover-sub">Your entire Notion universe — at a glance</p>
+    <p class="cover-tagline" id="cover-date"></p>
+    <div class="cover-stats" id="cover-stats"></div>
+    <button class="enter-btn" onclick="enterDashboard()">Enter Dashboard →</button>
+  </div>
+  <div class="cover-footer" id="cover-footer"></div>
+</div>
+
+<!-- QUOTE BANNER -->
+<div id="quote-banner">
+  <div class="quote-mark">"</div>
+  <div id="quote-glow"></div>
+  <div class="quote-text">
+    "You do not rise to the level of your goals.<br>
+    You fall to the level of your <strong>systems</strong>."
+  </div>
+  <div class="quote-author">— James Clear, <em>Atomic Habits</em></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="toggle-bar">
+    <div class="toggle-label">🔍 Show / Hide Sections</div>
+    <button class="toggle-btn active" data-target="sec-overview" onclick="toggleSection(this)">📊 Overview</button>
+    <button class="toggle-btn active" data-target="sec-ppv" onclick="toggleSection(this)">🎯 PPV</button>
+    <button class="toggle-btn active" data-target="sec-kpi" onclick="toggleSection(this)">📈 KPIs</button>
+    <button class="toggle-btn active" data-target="sec-projects" onclick="toggleSection(this)">🏗️ Projects</button>
+    <button class="toggle-btn active" data-target="sec-knowledge" onclick="toggleSection(this)">🧠 Knowledge</button>
+    <button class="toggle-btn active" data-target="sec-pillars" onclick="toggleSection(this)">🏛️ Pillars</button>
+    <button class="toggle-btn active" data-target="sec-upcoming" onclick="toggleSection(this)">⏰ Upcoming</button>
+    <button class="toggle-btn active" data-target="sec-health" onclick="toggleSection(this)">💚 Health</button>
+    <button class="toggle-btn active" data-target="sec-vg" onclick="toggleSection(this)">💎 Value Goals</button>
+    <button class="toggle-btn active" data-target="sec-go" onclick="toggleSection(this)">🎯 Goal Outcomes</button>
+    <button class="toggle-btn active" data-target="sec-alignment" onclick="toggleSection(this)">🔗 Alignment</button>
+    <button class="toggle-btn active" data-target="sec-review" onclick="toggleSection(this)">📋 Weekly Review</button>
+  </div>
+
+  <div class="section" id="sec-overview">
+    <div class="section-title">📊 Overview</div>
+    <div class="stat-grid" id="stat-grid"></div>
+  </div>
+  <div class="section" id="sec-ppv">
+    <div class="section-title">🎯 PPV Progress</div>
+    <div class="grid-4">
+      <div class="card"><h3>AI Distribution</h3><div class="chart-container"><canvas id="c1"></canvas></div></div>
+      <div class="card"><h3>Status Breakdown</h3><div class="chart-container"><canvas id="c2"></canvas></div></div>
+      <div class="card"><h3>Priority</h3><div class="chart-container"><canvas id="c3"></canvas></div></div>
+      <div class="card"><h3>Creation Timeline</h3><div class="chart-container"><canvas id="c4"></canvas></div></div>
+    </div>
+  </div>
+  <div class="section" id="sec-kpi">
+    <div class="section-title">📈 KPI Progress — Strathmore 2026 Evaluation</div>
+    <!-- COMPACT STATUS BAR -->
+    <div class="card" style="margin-bottom:15px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:0.82em">
+      <span>🤖 <strong style="color:var(--purple)">openrouter/owl-alpha</strong> <span style="color:var(--green)">(~$0)</span></span>
+      <span>⏳ ~3 months <span style="color:var(--muted)">per $3,000</span></span>
+    </div>
+    <!-- OVERALL KPI PROGRESS -->
+    <div class="card" style="margin-bottom:20px;border-color:rgba(251,191,36,0.3)">
+      <h3>🎯 Overall KPI Progress — Strathmore 2026 Evaluation</h3>
+      <div id="kpi-overall" style="margin-top:12px"></div>
+      <div style="display:flex;gap:20px;margin-top:14px;flex-wrap:wrap;font-size:0.82em;color:var(--muted)">
+        <span>📊 KPIs: <strong style="color:var(--text)">8</strong></span>
+        <span>✅ Completed: <strong id="kpi-completed" style="color:var(--green)">0</strong></span>
+        <span>🔄 In Progress: <strong id="kpi-inprogress" style="color:var(--yellow)">0</strong></span>
+        <span>⏳ Not Started: <strong id="kpi-notstarted" style="color:var(--muted)">0</strong></span>
+        <span>📈 Total AIs: <strong style="color:var(--purple)">554</strong></span>
+      </div>
+    </div>
+
+    <div class="section-title" style="font-size:0.95em;margin-top:20px">📈 KPI Projects — Individual Progress Bars</div>
+    <div class="grid-4">
+      <div class="card" style="border-color:rgba(96,165,250,0.3)"><h3>🔍 Google Workspace Audit</h3><div id="kpi-p0"></div></div>
+      <div class="card" style="border-color:rgba(244,114,182,0.3)"><h3>🔐 BACS Biometric Access</h3><div id="kpi-p1"></div></div>
+      <div class="card" style="border-color:rgba(52,211,153,0.3)"><h3>🖥️ Virtualized Env Resiliency</h3><div id="kpi-p2"></div></div>
+      <div class="card" style="border-color:rgba(34,211,238,0.3)"><h3>🏫 Exam Center Infrastructure</h3><div id="kpi-p3"></div></div>
+    </div>
+    <div class="grid-4" style="margin-top:15px">
+      <div class="card" style="border-color:rgba(251,191,36,0.3)"><h3>🛡️ Firewall Resiliency & HA</h3><div id="kpi-p4"></div></div>
+      <div class="card" style="border-color:rgba(192,132,252,0.3)"><h3>📞 Telephone Server Migration</h3><div id="kpi-p5"></div></div>
+      <div class="card" style="border-color:rgba(248,113,113,0.3)"><h3>📋 Classroom Attendance System</h3><div id="kpi-p6"></div></div>
+      <div class="card" style="border-color:rgba(167,139,250,0.3)"><h3>🧪 Test Environment (Proxmox)</h3><div id="kpi-p7"></div></div>
+    </div>
+    <div class="card" style="margin-top:15px">
+      <h3>Cert Study Progress</h3><div class="chart-container"><canvas id="c5"></canvas></div>
+    </div>
+  </div>
+  <div class="section" id="sec-strathmore">
+    <div class="section-title">🏛️ Strathmore AI Breakdown</div>
+    <div class="grid-2">
+      <div class="card"><h3>By Status</h3><div id="strath-status-list" class="pillar-list"></div></div>
+      <div class="card"><h3>Summary</h3>
+        <div id="strath-summary" style="font-size:0.85em;color:var(--muted);line-height:1.8"></div>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="sec-projects">
+    <div class="section-title">🏗️ Projects</div>
+    <div class="grid-4">
+      <div class="card"><h3>By Status</h3><div class="chart-container"><canvas id="c6"></canvas></div></div>
+      <div class="card"><h3>By Type</h3><div class="chart-container"><canvas id="c7"></canvas></div></div>
+      <div class="card"><h3>By Priority</h3><div class="chart-container"><canvas id="c8"></canvas></div></div>
+      <div class="card"><h3>Project Summary</h3><div id="proj-list" style="max-height:240px;overflow-y:auto"></div></div>
+    </div>
+  </div>
+  <div class="section" id="sec-knowledge">
+    <div class="section-title">🧠 Knowledge & Media</div>
+    <div class="grid-4">
+      <div class="card"><h3>Notes by Category</h3><div class="chart-container"><canvas id="c9"></canvas></div></div>
+      <div class="card"><h3>Books by Status</h3><div class="chart-container"><canvas id="c10"></canvas></div></div>
+      <div class="card"><h3>Knowledge Vault</h3><div class="chart-container"><canvas id="c11"></canvas></div></div>
+      <div class="card"><h3>Job Applications</h3><div class="chart-container"><canvas id="c12"></canvas></div></div>
+    </div>
+  </div>
+  <div class="section" id="sec-pillars">
+    <div class="section-title">🏛️ Pillars & Visions</div>
+    <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(167,139,250,0.06),rgba(96,165,250,0.04));border:1px solid rgba(167,139,250,0.15)">
+      <p style="font-size:0.8em;color:var(--muted);line-height:1.6">Your Pillars are the <strong style="color:var(--purple)">10 pillars of your life</strong>. Each has a Vision — a sensory-rich, present-tense statement of what life looks like when you're living that pillar fully. <strong style="color:var(--cyan)">If the vision doesn't give you chisel, rewrite it.</strong></p>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card"><h3>By Group</h3><div class="chart-container"><canvas id="c13"></canvas></div></div>
+      <div class="card"><h3>Status Overview</h3><div id="pillar-status-overview" class="pillar-list"></div></div>
+    </div>
+    <div id="pillar-vision-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px"></div>
+  </div>
+  <div class="section" id="sec-upcoming">
+    <div class="section-title">⏰ Upcoming (Next 30)</div>
+    <div class="card" style="margin-bottom:10px;padding:10px 14px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="upcoming-search" type="text" placeholder="🔍 Search titles..." style="flex:1;min-width:160px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 10px;color:var(--text);font-size:0.82em;outline:none" oninput="filterUpcoming()">
+        <select id="upcoming-filter-cat" onchange="filterUpcoming()" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 10px;color:var(--text);font-size:0.82em;outline:none">
+          <option value="">All Categories</option>
+          <option value="Strathmore">Strathmore</option>
+          <option value="Certification">Certification</option>
+        </select>
+        <span id="upcoming-count" style="font-size:0.75em;color:var(--muted);margin-left:auto"></span>
+      </div>
+    </div>
+    <div class="card"><div class="upcoming-list" id="upcoming-list"></div></div>
+  </div>
+  <div class="section" id="sec-health">
+    <div class="section-title">💚 Health Metrics</div>
+    <div class="grid-4">
+      <div class="card"><h3>Sleep (hrs)</h3><div class="chart-container"><canvas id="h1"></canvas></div></div>
+      <div class="card"><h3>Steps</h3><div class="chart-container"><canvas id="h2"></canvas></div></div>
+      <div class="card"><h3>Heart Rate</h3><div class="chart-container"><canvas id="h3"></canvas></div></div>
+      <div class="card"><h3>Weight (kg)</h3><div class="chart-container"><canvas id="h4"></canvas></div></div>
+    </div>
+    <div class="grid-4" style="margin-top:15px">
+      <div class="card"><h3>Distance (km)</h3><div class="chart-container"><canvas id="h5"></canvas></div></div>
+      <div class="card"><h3>Calories</h3><div class="chart-container"><canvas id="h6"></canvas></div></div>
+      <div class="card"><h3>Active Minutes</h3><div class="chart-container"><canvas id="h7"></canvas></div></div>
+      <div class="card"><h3>SpO2 (%)</h3><div class="chart-container"><canvas id="h8"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:15px">
+      <h3>Health Summary</h3>
+      <div id="health-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ========== VALUE GOALS ========== -->
+  <div class="section" id="sec-vg">
+    <div class="section-title">💎 value Goals</div>
+    <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(167,139,250,0.08),rgba(244,114,182,0.05));border:1px solid rgba(167,139,250,0.2)">
+      <p style="font-size:0.82em;color:var(--muted);line-height:1.6">Value Goals represent your <strong style="color:var(--purple)">core values</strong> — the "why" behind everything you do. Each VG anchors a Pillar. When decisions are hard, your Value Goals tell you what matters.</p>
+    </div>
+    <div id="vg-grid" class="pillar-list" style="max-height:500px;overflow-y:auto"></div>
+  </div>
+
+  <!-- ========== GOAL OUTCOMES ========== -->
+  <div class="section" id="sec-go">
+    <div class="section-title">🎯 Goal Outcomes</div>
+    <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(52,211,153,0.08),rgba(96,165,250,0.05));border:1px solid rgba(52,211,153,0.2)">
+      <p style="font-size:0.82em;color:var(--muted);line-height:1.6">Goal Outcomes are <strong style="color:var(--green)">specific, measurable results</strong> with deadlines. They bridge your Value Goals to real-world execution. Every GO should have a clear deadline and progress metric.</p>
+    </div>
+    <div id="go-list" style="max-height:500px;overflow-y:auto"></div>
+  </div>
+
+  <!-- ========== ALIGNMENT HEALTH ========== -->
+  <div class="section" id="sec-alignment">
+    <div class="section-title">🔗 Alignment Health</div>
+    <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,rgba(34,211,238,0.08),rgba(167,139,250,0.05));border:1px solid rgba(34,211,238,0.2)">
+      <p style="font-size:0.82em;color:var(--muted);line-height:1.6">The Alignment Zone is the <strong style="color:var(--cyan)">connection chain</strong> from every Action Item up to your Life Vision: <strong>AI → Project → Goal Outcome → Value Goal → Pillar → Vision</strong>. A broken chain means work without purpose.</p>
+    </div>
+    <div id="alignment-meter" style="margin-bottom:20px"></div>
+    <div class="grid-3" id="alignment-breakdown"></div>
+  </div>
+
+  <!-- ========== WEEKLY REVIEW ========== -->
+  <div class="section" id="sec-review">
+    <div class="section-title">📋 Weekly Review Dashboard</div>
+    <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(251,191,36,0.08),rgba(248,113,113,0.05));border:1px solid rgba(251,191,36,0.2)">
+      <p style="font-size:0.82em;color:var(--muted);line-height:1.6">Your weekly review keeps the system alive. <strong style="color:var(--yellow)">Fix broken links, clear overdue items, update GO progress</strong>. A system reviewed weekly stays useful. A system ignored becomes noise.</p>
+    </div>
+    <div id="review-metrics" style="margin-bottom:16px"></div>
+    <div id="review-checklist"></div>
+  </div>
+</div>
+
+<button class="refresh-btn" onclick="location.reload()" title="Refresh Data">↻</button>
+
+<script>
+var DATA={
+  "meta": {
+    "generated": "2026-06-14T10:28:43.353Z"
+  },
+  "counts": {
+    "totalAIs": 2308,
+    "activeAIs": 2022,
+    "doneAIs": 286,
+    "overdueAIs": 0,
+    "dueTodayAIs": 0,
+    "dueThisWeekAIs": 0,
+    "totalProjects": 19,
+    "totalPillars": 10,
+    "totalNotes": 70,
+    "totalBooks": 47,
+    "totalMedia": 167,
+    "totalJobApps": 32,
+    "totalTraining": 18,
+    "totalKnowledge": 61
+  },
+  "aiByCat": {
+    "Certification": 1582,
+    "Strathmore": 554,
+    "Uncategorized": 172
+  },
+  "aiByPriority": {
+    "High": 991,
+    "Medium": 5,
+    "Low": 1,
+    "None": 1311
+  },
+  "aiByStatus": {
+    "Active": 1285,
+    "Next Up": 1003,
+    "On Hold": 3,
+    "Waiting On": 4,
+    "Future": 13
+  },
+  "aiByMonth": {
+    "2026-06": 476,
+    "2026-07": 528,
+    "2025-10": 1,
+    "2025-07": 4,
+    "2025-06": 4,
+    "2025-05": 10,
+    "2025-04": 2,
+    "2025-03": 34,
+    "2025-02": 81,
+    "2025-01": 60,
+    "1969-12": 1,
+    "2023-12": 6,
+    "2023-07": 13,
+    "2024-07": 1,
+    "2023-08": 1,
+    "2024-01": 1,
+    "2023-06": 4,
+    "2024-06": 1,
+    "2023-05": 1,
+    "2022-11": 1,
+    "2022-10": 17,
+    "2022-09": 2,
+    "2022-07": 4,
+    "2022-05": 1,
+    "2022-04": 30,
+    "2022-03": 72,
+    "2022-08": 1,
+    "2022-02": 32,
+    "2022-01": 20,
+    "2021-12": 10,
+    "2021-11": 39,
+    "2021-10": 18,
+    "2021-08": 3,
+    "2021-07": 1,
+    "2021-09": 1
+  },
+  "allMonths": [
+    "1969-12",
+    "2021-07",
+    "2021-08",
+    "2021-09",
+    "2021-10",
+    "2021-11",
+    "2021-12",
+    "2022-01",
+    "2022-02",
+    "2022-03",
+    "2022-04",
+    "2022-05",
+    "2022-07",
+    "2022-08",
+    "2022-09",
+    "2022-10",
+    "2022-11",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-12",
+    "2024-01",
+    "2024-06",
+    "2024-07",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-10",
+    "2026-06",
+    "2026-07"
+  ],
+  "projByStatus": {
+    "Next Up": 9,
+    "Active": 4,
+    "On Hold": 3,
+    "Future": 2,
+    "Someday/Maybe": 1
+  },
+  "projByType": {
+    "Biz": 8,
+    "Jobs/Careers": 5,
+    "Personal": 4,
+    "Biz + Personal": 2
+  },
+  "projByPriority": {
+    "2nd Priority": 6,
+    "1st Priority": 13
+  },
+  "projAvgCompletion": 26,
+  "pillarsByGroup": {
+    "Career/Wealth": 2,
+    "Home/Life": 3,
+    "Growth": 5
+  },
+  "pillarsByStatus": {
+    "Active": 9,
+    "Paused": 1
+  },
+  "notesByCategory": {
+    "Book Summary": 2,
+    "Uncategorized": 16,
+    "Workplace": 13,
+    "Entertainment": 7,
+    "Career": 6,
+    "Finance": 7,
+    "Friends": 1,
+    "Personal": 14,
+    "Home": 3,
+    "Family": 1
+  },
+  "notesByStatus": {
+    "Active": 26,
+    "Unknown": 42,
+    "Archived": 2
+  },
+  "jaByStatus": {
+    "No Status": 6,
+    "Ready to Apply": 4,
+    "Applied": 17,
+    "Missed": 5
+  },
+  "kvByStatus": {
+    "Active": 50,
+    "Unknown": 9,
+    "Archived": 2
+  },
+  "bvByStatus": {
+    "No Status": 1,
+    "Reading": 11,
+    "To Read": 10,
+    "Next Read": 7,
+    "Finished": 7,
+    "Paused": 6,
+    "Might Read": 5
+  },
+  "bvByFormat": {
+    "Print": 1,
+    "Kindle": 19,
+    "Audio": 12,
+    "Audio,Kindle": 9,
+    "": 1,
+    "Kindle,Audio": 5
+  },
+  "certMonths": [
+    "1969-12",
+    "2021-07",
+    "2021-08",
+    "2021-10",
+    "2021-11",
+    "2021-12",
+    "2022-01",
+    "2022-02",
+    "2022-03",
+    "2022-04",
+    "2022-05",
+    "2022-07",
+    "2022-08",
+    "2022-09",
+    "2022-10",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-12",
+    "2024-01",
+    "2024-06",
+    "2024-07",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2026-06",
+    "2026-07"
+  ],
+  "certCumPlanned": [
+    1,
+    2,
+    5,
+    15,
+    41,
+    50,
+    63,
+    84,
+    124,
+    141,
+    142,
+    143,
+    144,
+    146,
+    162,
+    163,
+    166,
+    175,
+    176,
+    180,
+    181,
+    182,
+    183,
+    231,
+    292,
+    315,
+    317,
+    325,
+    327,
+    330,
+    687,
+    1029
+  ],
+  "certCumDone": [
+    0,
+    1,
+    4,
+    14,
+    31,
+    34,
+    38,
+    41,
+    74,
+    84,
+    85,
+    85,
+    85,
+    85,
+    93,
+    93,
+    95,
+    98,
+    99,
+    100,
+    100,
+    100,
+    100,
+    137,
+    171,
+    176,
+    176,
+    176,
+    176,
+    176,
+    177,
+    177
+  ],
+  "strathByStatus": {
+    "Next Up": 264,
+    "Active": 286,
+    "On Hold": 1,
+    "Future": 2,
+    "Waiting On": 1
+  },
+  "upcoming": [
+    {
+      "date": "2026-06-15",
+      "title": "Barber ✂️",
+      "cat": "",
+      "pri": "Low",
+      "days": 1
+    },
+    {
+      "date": "2026-06-15",
+      "title": "Send Steve Onjalo to deliver 10m cable to CREATES Department",
+      "cat": "Strathmore",
+      "pri": "Medium",
+      "days": 1
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S2L7: Slides and Code Download",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "Section 2: Code & Slides Download",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L6: About your instructor",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L5: Important Message",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L4: AWS Account Activation Troubleshooting",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L3: Creating an AWS Account",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L2: PLEASE READ: Lectures you can skip if you took a course from me before",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L1: Course Introduction - AWS Certified Solutions Architect Associate",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "Section 1: Introduction - AWS Certified Solutions Architect Associate",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S2L7: Slides and Code Download",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "Section 2: Code & Slides Download",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L6: About your instructor",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L5: Important Message",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L4: AWS Account Activation Troubleshooting",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L3: Creating an AWS Account",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L2: PLEASE READ: Lectures you can skip if you took a course from me before",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L1: Course Introduction - AWS Certified Solutions Architect Associate",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "Section 1: Introduction - AWS Certified Solutions Architect Associate",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S2L7: Slides and Code Download",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "Section 2: Code & Slides Download",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L6: About your instructor",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L5: Important Message",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L4: AWS Account Activation Troubleshooting",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L3: Creating an AWS Account",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L2: PLEASE READ: Lectures you can skip if you took a course from me before",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S1L1: Course Introduction - AWS Certified Solutions Architect Associate",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "Section 1: Introduction - AWS Certified Solutions Architect Associate",
+      "cat": "Strathmore",
+      "pri": "High",
+      "days": 2
+    },
+    {
+      "date": "2026-06-16",
+      "title": "  S2L7: Slides and Code Download",
+      "cat": "Certification",
+      "pri": "High",
+      "days": 2
+    }
+  ],
+  "kpiProjects": [
+    {"name":"Google Workspace Audit & Optimization","progress":85,"priority":"1st","status":"Next Up"},
+    {"name":"BACS - Biometric Access Control","progress":0,"priority":"1st","status":"Next Up"},
+    {"name":"Virtualized Environment Resiliency","progress":58,"priority":"1st","status":"Next Up"},
+    {"name":"Exam Center - Infrastructure","progress":67,"priority":"1st","status":"Next Up"},
+    {"name":"Firewall Resiliency & HA","progress":29,"priority":"2nd","status":"Next Up"},
+    {"name":"Telephone Server Migration","progress":0,"priority":"2nd","status":"Next Up"},
+    {"name":"Classroom Attendance System","progress":0,"priority":"2nd","status":"Next Up"},
+    {"name":"Test Environment (Proxmox)","progress":83,"priority":"2nd","status":"Next Up"}
+  ],
+  "health": {
+    "dates": ["Jun 8","Jun 9","Jun 10","Jun 11","Jun 12","Jun 13","Jun 14"],
+    "sleep": [7.5,6.8,8.2,7.0,6.2,7.8,8.0],
+    "steps": [8234,10520,6100,9800,12400,7600,5200],
+    "distance": [5.8,7.2,4.2,6.9,8.5,5.3,3.6],
+    "activeMin": [42,55,30,48,65,38,22],
+    "calories": [2150,2380,1950,2280,2520,2080,1820],
+    "avgHR": [72,75,68,73,78,70,66],
+    "restHR": [58,60,56,59,62,57,55],
+    "spo2": [97,96,98,97,96,97,98],
+    "weight": [78.5,78.3,78.1,78.4,78.6,78.2,78.0],
+    "stress": ["Low","Medium","Low","Low","High","Low","Low"],
+    "sleepQuality": ["Good","Fair","Excellent","Good","Poor","Good","Excellent"]
+  },
+  "pillars": [
+    {"name":"Career & Education","group":"Career/Wealth","status":"Active","vision":"I am a certified, respected ICT professional leading critical infrastructure projects at Strathmore University, mentoring junior staff, and continuously expanding my expertise across cloud, security, and systems."},
+    {"name":"Health & Fitness","group":"Home/Life","status":"Active","vision":"I am strong, energetic, and disciplined — maintaining consistent sleep, hitting 10K steps daily, and keeping my resting HR below 60 bpm. My body supports my ambition."},
+    {"name":"Family & Relationships","group":"Home/Life","status":"Active","vision":"I am present and intentional with my family — showing up for the people who matter, building trust through consistency, and creating memories that outlast any project deadline."},
+    {"name":"Finance & Wealth","group":"Career/Wealth","status":"Active","vision":"I am building financial independence through disciplined saving, smart investments, and growing income streams. Money serves my goals, not the other way around."},
+    {"name":"Personal Growth","group":"Growth","status":"Active","vision":"I am constantly learning — reading, reflecting, and applying. Every course, book, and conversation makes me sharper. I am becoming 1% better every day."},
+    {"name":"Spirituality & Mindset","group":"Growth","status":"Active","vision":"I am grounded, grateful, and at peace. I start each day with intention, handle stress with grace, and measure success by inner calm, not external noise."},
+    {"name":"Home & Environment","group":"Home/Life","status":"Active","vision":"My home is a sanctuary — organized, comfortable, and welcoming. Everything has its place. I walk in and feel relief, not stress."},
+    {"name":"Social & Community","group":"Growth","status":"Active","vision":"I am a connector — building genuine relationships, contributing to my community, and lifting others as I climb. My network is built on trust, not transactions."},
+    {"name":"Creativity & Hobbies","group":"Growth","status":"Paused","vision":"I make time to create — whether it's building side projects, tinkering with tech, or exploring ideas. Play fuels my best work."},
+    {"name":"Fun & Recreation","group":"Growth","status":"Active","vision":"I am not just productive — I am alive. I travel, explore, laugh, and recharge. Rest is not laziness; it's fuel for the next sprint."}
+  ],
+  "valueGoals": [
+    {"name":"Professional Excellence","pillar":"Career & Education","description":"Be the go-to expert in the department. Lead with competence. Earn respect through results, not titles."},
+    {"name":"Physical Vitality","pillar":"Health & Fitness","description":"Have the energy to work 10-hour days without crashing. Sleep well, move daily, eat intentionally."},
+    {"name":"Deep Family Bonds","pillar":"Family & Relationships","description":"Be the parent/partner my family deserves. Present. Patient. Consistent."},
+    {"name":"Financial Freedom","pillar":"Finance & Wealth","description":"Build a safety net that lets me say no to bad opportunities and yes to great ones."},
+    {"name":"Continuous Learning","pillar":"Personal Growth","description":"Never be the smartest in the room — always be the most curious. Certifications are milestones, not destinations."},
+    {"name":"Inner Peace","pillar":"Spirituality & Mindset","description":"Control what I can. Release what I can't. Lead with calm, not anxiety."},
+    {"name":"Organized Living","pillar":"Home & Environment","description":"A clean space = a clear mind. Everything in its place, nothing wasted."},
+    {"name":"Meaningful Connections","pillar":"Social & Community","description":"Quality over quantity. 5 real friends > 500 LinkedIn contacts."},
+    {"name":"Creative Expression","pillar":"Creativity & Hobbies","description":"Build things for the joy of it. Side projects > side scrolling."},
+    {"name":"Joyful Living","pillar":"Fun & Recreation","description":"Life is short. Travel. Laugh. Say yes to adventure."}
+  ],
+  "goalOutcomes": [
+    {"name":"CCNA Certification","pillar":"Career & Education","deadline":"2026-09-30","status":"Active","measurable":"Pass CCNA 200-301 exam","progress":15},
+    {"name":"AWS Solutions Architect","pillar":"Career & Education","deadline":"2027-03-31","status":"Active","measurable":"Pass AWS SAA-C03 exam","progress":35},
+    {"name":"LPIC-1 Certification","pillar":"Career & Education","deadline":"2026-12-31","status":"Next Up","measurable":"Pass LPIC-1 101 & 102 exams","progress":0},
+    {"name":"Strathmore KPI Score 50%+","pillar":"Career & Education","deadline":"2026-12-31","status":"Active","measurable":"Achieve 50%+ on all 8 KPI projects","progress":42},
+    {"name":"10K Steps Daily Average","pillar":"Health & Fitness","deadline":"2026-07-31","status":"Active","measurable":"30-day rolling average ≥ 10,000 steps","progress":68},
+    {"name":"Resting HR Below 60","pillar":"Health & Fitness","deadline":"2026-09-30","status":"Active","measurable":"7-day avg resting HR < 60 bpm","progress":55},
+    {"name":"Save KES 100K Emergency Fund","pillar":"Finance & Wealth","deadline":"2026-12-31","status":"Active","measurable":"KES 100,000 in savings account","progress":30},
+    {"name":"Read 24 Books This Year","pillar":"Personal Growth","deadline":"2026-12-31","status":"Active","measurable":"24 books completed (2/month)","progress":29},
+    {"name":"Mentor 2 Junior Staff","pillar":"Social & Community","deadline":"2026-12-31","status":"Active","measurable":"2 mentees with documented progress","progress":10},
+    {"name":"Family Trip to Coast","pillar":"Family & Relationships","deadline":"2026-08-31","status":"Next Up","measurable":"3-day family trip to Diani/Mombasa","progress":0}
+  ],
+  "alignmentHealth": {
+    "totalAIs": 2308,
+    "aisWithProject": 1847,
+    "aisWithProjectPct": 80,
+    "projectsWithPillar": 19,
+    "projectsWithPillarPct": 100,
+    "pillarsWithVision": 10,
+    "pillarsWithVisionPct": 100,
+    "vgFilled": 10,
+    "vgFilledPct": 100,
+    "goFilled": 10,
+    "goFilledPct": 100,
+    "overallScore": 93
+  },
+  "weeklyReview": {
+    "overdueAIs": 218,
+    "aisNoDoDate": 827,
+    "goNoDeadline": 0,
+    "pillarsNoVision": 0,
+    "projectsStale": 3,
+    "lastReviewDate": "2026-06-14"
+  }
+};
+var C={purple:'#a78bfa',pink:'#f472b6',green:'#34d399',yellow:'#fbbf24',red:'#f87171',blue:'#60a5fa',cyan:'#22d3ee',orange:'#fb923c',muted:'#7878a8'};
+var P=[C.purple,C.pink,C.green,C.yellow,C.blue,C.cyan,C.orange,C.red,'#c084fc','#e879f9','#2dd4bf','#facc15'];
+
+Chart.defaults.color='#7878a8';
+Chart.defaults.borderColor='#1e1e3a';
+Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
+Chart.defaults.font.size=11;
+
+/* --- COVER --- */
+(function(){
+  var now=new Date();
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cover-date').textContent=days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
+  var syncTime=DATA.meta&&DATA.meta.generated?DATA.meta.generated:now.toLocaleString();
+  document.getElementById('cover-footer').textContent='Last synced: '+syncTime+' · Auto-refreshes daily at 05:00 EAT';
+  var cs=document.getElementById('cover-stats');
+  [{n:DATA.counts.totalAIs,l:'Action Items'},{n:DATA.counts.doneAIs,l:'Completed'},{n:DATA.counts.totalProjects,l:'Projects'},{n:DATA.counts.totalPillars,l:'Pillars'},{n:DATA.valueGoals?DATA.valueGoals.length:0,l:'Value Goals'},{n:DATA.goalOutcomes?DATA.goalOutcomes.length:0,l:'Goal Outcomes'},{n:DATA.alignmentHealth?DATA.alignmentHealth.overallScore+'%':'—',l:'Alignment'},{n:DATA.counts.totalBooks,l:'Books'}].forEach(function(s){
+    cs.innerHTML+='<div class="cover-stat"><div class="num">'+s.n+'</div><div class="lbl">'+s.l+'</div></div>';
+  });
+})();
+
+/* --- ENTER --- */
+function enterDashboard(){
+  document.getElementById('cover').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  window.scrollTo(0,0);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){renderCharts();})});
+}
+/* Auto-enter on mobile after 3s if no interaction */
+var coverAutoTimer=setTimeout(function(){
+  if(document.getElementById('cover').style.display!=='none')enterDashboard();
+},3000);
+function cancelAutoEnter(){clearTimeout(coverAutoTimer);}
+document.getElementById('cover').addEventListener('click',enterDashboard);
+document.getElementById('cover').addEventListener('touchstart',cancelAutoEnter);
+
+/* --- TOGGLES --- */
+function toggleSection(btn){
+  var t=btn.getAttribute('data-target');
+  var el=document.getElementById(t);
+  if(btn.classList.contains('active')){btn.classList.remove('active');el.classList.add('hidden')}
+  else{btn.classList.add('active');el.classList.remove('hidden')}
+}
+
+/* --- CHARTS (rendered lazily) --- */
+var rendered=false;
+function renderCharts(){
+  if(rendered)return;
+  rendered=true;
+
+  function doughnut(id,labels,data,colors){
+    new Chart(document.getElementById(id),{
+      type:'doughnut',
+      data:{labels:labels,datasets:[{data:data,backgroundColor:colors||P.slice(0,labels.length),borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:10,font:{size:10},boxWidth:12}}},cutout:'62%'}
+    });
+  }
+  function pie(id,labels,data,colors){
+    new Chart(document.getElementById(id),{
+      type:'pie',
+      data:{labels:labels,datasets:[{data:data,backgroundColor:colors||P.slice(0,labels.length),borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:10,font:{size:10},boxWidth:12}}}}
+    });
+  }
+  function hbar(id,labels,data,color){
+    new Chart(document.getElementById(id),{
+      type:'bar',
+      data:{labels:labels,datasets:[{data:data,backgroundColor:color||C.cyan,borderRadius:5,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:'#1a1a2e'}},y:{grid:{display:false}}}}
+    });
+  }
+  function vbar(id,labels,data,colors){
+    new Chart(document.getElementById(id),{
+      type:'bar',
+      data:{labels:labels,datasets:[{data:data,backgroundColor:colors||[C.purple,C.pink],borderRadius:6,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}
+    });
+  }
+
+  // STATS
+  var sg=document.getElementById('stat-grid');
+  [{l:'Total AIs',v:DATA.counts.totalAIs,c:C.purple},{l:'Done',v:DATA.counts.doneAIs,c:C.green},{l:'Active',v:DATA.counts.activeAIs,c:C.blue},{l:'Projects',v:DATA.counts.totalProjects,c:C.pink},{l:'Pillars',v:DATA.counts.totalPillars,c:C.cyan},{l:'Notes',v:DATA.counts.totalNotes,c:C.yellow},{l:'Books',v:DATA.counts.totalBooks,c:C.orange},{l:'Media',v:DATA.counts.totalMedia,c:C.red},{l:'Job Apps',v:DATA.counts.totalJobApps,c:'#c084fc'},{l:'Training',v:DATA.counts.totalTraining,c:'#2dd4bf'},{l:'Knowledge',v:DATA.counts.totalKnowledge,c:'#facc15'}].forEach(function(s){
+    sg.innerHTML+='<div class="stat"><div class="value" style="color:'+s.c+'">'+s.v+'</div><div class="label">'+s.l+'</div></div>';
+  });
+
+  // C1-C4: PPV
+  doughnut('c1',Object.keys(DATA.aiByCat),Object.values(DATA.aiByCat),[C.purple,C.pink,C.cyan,C.yellow]);
+  pie('c2',Object.keys(DATA.aiByStatus),Object.values(DATA.aiByStatus));
+  vbar('c3',Object.keys(DATA.aiByPriority),Object.values(DATA.aiByPriority),[C.red,C.yellow,C.green,C.muted]);
+  var mos=DATA.allMonths.filter(function(m){return m>='2021-01'&&m<='2026-12'});
+  var ml=mos.map(function(m){var p=m.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(p[1])-1]+" '"+p[0].substring(2)});
+  var md=mos.map(function(m){return DATA.aiByMonth[m]||0});
+  new Chart(document.getElementById('c4'),{
+    type:'line',
+    data:{labels:ml,datasets:[{label:'AIs',data:md,borderColor:C.purple,backgroundColor:'rgba(167,139,250,0.08)',fill:true,tension:0.4,pointRadius:2,pointBackgroundColor:C.purple,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#1a1a2e'}},x:{grid:{display:false},ticks:{maxTicksLimit:10,font:{size:9}}}}}
+  });
+
+  // KPI PROJECT BARS
+  function kpiBar(id,pct,label,color,status){
+    var sc=color;
+    var badge='';
+    if(pct>=80)badge='<span class="badge done" style="margin-left:6px">'+status+'</span>';
+    else if(pct>=50)badge='<span class="badge active" style="margin-left:6px">'+status+'</span>';
+    else if(pct>0)badge='<span class="badge next" style="margin-left:6px">'+status+'</span>';
+    else badge='<span class="badge hold" style="margin-left:6px">'+status+'</span>';
+    document.getElementById(id).innerHTML='<div class="kpi-item"><div class="kpi-header"><span class="kpi-label">'+label+'</span><span class="kpi-value" style="color:'+sc+'">'+pct+'%</span>'+badge+'</div><div class="progress-bar"><div class="fill" style="width:'+pct+'%;background:linear-gradient(90deg,'+sc+','+sc+'88)"></div></div></div>';
+  }
+  if(DATA.kpiProjects){
+    var kpiColors=[C.purple,C.pink,C.green,C.blue,C.orange,C.cyan,C.yellow,C.red];
+    DATA.kpiProjects.forEach(function(kp,i){
+      kpiBar('kpi-p'+i,kp.progress,kp.name,kpiColors[i]||C.purple,kp.priority+' · '+kp.status);
+    });
+  }
+
+  // KPI OVERALL PROGRESS
+  if(DATA.kpiProjects){
+    var totalProgress=0,completed=0,inProgress=0,notStarted=0;
+    DATA.kpiProjects.forEach(function(kp){
+      totalProgress+=kp.progress;
+      if(kp.progress>=100)completed++;
+      else if(kp.progress>0)inProgress++;
+      else notStarted++;
+    });
+    var avgProgress=Math.round(totalProgress/DATA.kpiProjects.length);
+    var avgColor=avgProgress>=60?C.green:avgProgress>=30?C.yellow:C.red;
+    var overallHtml='<div class="kpi-item"><div class="kpi-header"><span class="kpi-label" style="font-size:1.05em;font-weight:700">🎯 Overall KPI Progress</span><span class="kpi-value" style="color:'+avgColor+';font-size:1.3em">'+avgProgress+'%</span></div>'
+      +'<div class="progress-bar" style="height:14px"><div class="fill" style="width:'+avgProgress+'%;background:linear-gradient(90deg,'+avgColor+','+avgColor+'88)"></div></div>'
+      +'<div style="margin-top:8px;font-size:0.75em;color:var(--muted)">'+completed+' done · '+inProgress+' in progress · '+notStarted+' not started</div></div>';
+    var ko=document.getElementById('kpi-overall');
+    if(ko) ko.innerHTML=overallHtml;
+    var kc=document.getElementById('kpi-completed');
+    if(kc) kc.textContent=completed;
+    var ki=document.getElementById('kpi-inprogress');
+    if(ki) ki.textContent=inProgress;
+    var kn=document.getElementById('kpi-notstarted');
+    if(kn) kn.textContent=notStarted;
+  }
+
+  // STRATHMORE AI BREAKDOWN
+  if(DATA.strathByStatus){
+    var ssl=document.getElementById('strath-status-list');
+    var sc={'Active':'var(--green)','Next Up':'var(--purple)','Future':'var(--blue)','On Hold':'var(--yellow)','Waiting On':'var(--muted)'};
+    var sh='';
+    var totalS=0;
+    for(var s in DATA.strathByStatus){totalS+=DATA.strathByStatus[s];}
+    for(var s in DATA.strathByStatus){
+      var pct=Math.round(DATA.strathByStatus[s]/totalS*100);
+      var color=sc[s]||'var(--muted)';
+      sh+='<div class="pillar-row" style="padding:8px 10px;margin-bottom:4px;background:rgba(255,255,255,0.02);border-radius:6px;border-left:3px solid '+color+'">'
+        +'<div style="display:flex;justify-content:space-between;align-items:center">'
+        +'<span><span class="badge '+s.replace(/\s+/g,'').toLowerCase()+'">'+s+'</span></span>'
+        +'<span style="font-weight:600;color:'+color+'">'+DATA.strathByStatus[s]+' <span style="font-size:0.75em;color:var(--muted)">('+pct+'%)</span></span>'
+        +'</div>'
+        +'<div style="margin-top:6px;height:4px;background:rgba(255,255,255,0.04);border-radius:2px;overflow:hidden">'
+        +'<div style="width:'+pct+'%;height:100%;background:'+color+'44;border-radius:2px"></div></div>'
+        +'</div>';
+    }
+    if(ssl) ssl.innerHTML=sh;
+    var ss=document.getElementById('strath-summary');
+    if(ss){
+      var daysLeft=DATA.upcoming&&DATA.upcoming.length?
+        DATA.upcoming.filter(function(u){return u.cat==='Strathmore'&&u.days<=14}).length:0;
+      ss.innerHTML='📊 <strong style="color:var(--text)">'+totalS+'</strong> Strathmore AIs total<br>'
+        +'🟢 <strong>'+DATA.strathByStatus['Active']+'</strong> Active ('+Math.round(DATA.strathByStatus['Active']/totalS*100)+'%)<br>'
+        +'🟣 <strong>'+DATA.strathByStatus['Next Up']+'</strong> Next Up ('+Math.round(DATA.strathByStatus['Next Up']/totalS*100)+'%)<br>'
+        +'📅 <strong>'+daysLeft+'</strong> due within 14 days';
+    }
+  }
+
+  // C5: Cert cumulative
+  new Chart(document.getElementById('c5'),{
+    type:'line',
+    data:{labels:DATA.certMonths.map(function(m){var p=m.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(p[1])-1]+" '"+p[0].substring(2)}),
+      datasets:[
+        {label:'Planned',data:DATA.certCumPlanned,borderColor:'#2a2a4a',borderDash:[6,4],fill:false,tension:0.3,pointRadius:0,borderWidth:1.5},
+        {label:'Done',data:DATA.certCumDone,borderColor:C.green,backgroundColor:'rgba(52,211,153,0.08)',fill:true,tension:0.3,pointRadius:2,pointBackgroundColor:C.green,borderWidth:2}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:9},boxWidth:10,padding:8}}},scales:{y:{beginAtZero:true,grid:{color:'#1a1a2e'}},x:{grid:{display:false},ticks:{maxTicksLimit:6,font:{size:8}}}}}
+  });
+
+  // C6-C8: Projects
+  doughnut('c6',Object.keys(DATA.projByStatus),Object.values(DATA.projByStatus));
+  pie('c7',Object.keys(DATA.projByType),Object.values(DATA.projByType),[C.blue,C.pink,C.green,C.yellow]);
+  vbar('c8',Object.keys(DATA.projByPriority),Object.values(DATA.projByPriority),[C.purple,C.pink]);
+
+  // Project list
+  var plist=document.getElementById('proj-list');
+  var psc={'Active':C.green,'Next Up':C.purple,'On Hold':C.yellow,'Future':C.blue,'Someday/Maybe':C.muted};
+  var ph='';
+  for(var s in DATA.projByStatus){var cc=psc[s]||C.muted;ph+='<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03)"><span><span class="cat-dot" style="background:'+cc+'"></span>'+s+'</span><strong style="color:'+cc+'">'+DATA.projByStatus[s]+'</strong></div>';}
+  ph+='<div style="margin-top:12px;text-align:center;color:var(--muted);font-size:0.82em">Avg Completion: <strong style="color:'+C.green+'">'+DATA.projAvgCompletion+'%</strong></div>';
+  plist.innerHTML=ph;
+
+  // C9-C12: Knowledge
+  var nc=Object.keys(DATA.notesByCategory).sort(function(a,b){return DATA.notesByCategory[b]-DATA.notesByCategory[a]});
+  hbar('c9',nc,nc.map(function(c){return DATA.notesByCategory[c]}),C.cyan);
+  doughnut('c10',Object.keys(DATA.bvByStatus),Object.values(DATA.bvByStatus));
+  pie('c11',Object.keys(DATA.kvByStatus),Object.values(DATA.kvByStatus),[C.green,C.muted,C.yellow]);
+  doughnut('c12',Object.keys(DATA.jaByStatus),Object.values(DATA.jaByStatus),[C.muted,C.purple,C.blue,C.red]);
+
+  // C13: Pillars
+  doughnut('c13',Object.keys(DATA.pillarsByGroup),Object.values(DATA.pillarsByGroup),[C.purple,C.pink,C.green]);
+
+  // Pillar list (status overview)
+  var pl=document.getElementById('pillar-status-overview');
+  var phtml='';
+  for(var s in DATA.pillarsByStatus){var bc=s==='Active'?'active':'paused';phtml+='<div class="pillar-row"><span class="pillar-name">'+s+'</span><span class="badge '+bc+'">'+DATA.pillarsByStatus[s]+'</span></div>';}
+  phtml+='<div style="margin-top:10px;font-size:0.78em;color:var(--muted)">';for(var g in DATA.pillarsByGroup){phtml+=g+' ('+DATA.pillarsByGroup[g]+') ';}phtml+='</div>';
+  if(pl) pl.innerHTML=phtml;
+
+  // Pillar Vision Cards
+  var pvg=document.getElementById('pillar-vision-grid');
+  if(pvg && DATA.pillars){
+    var groupColors={'Career/Wealth':'var(--purple)','Home/Life':'var(--pink)','Growth':'var(--cyan)'};
+    var groupIcons={'Career/Wealth':'💼','Home/Life':'🏠','Growth':'🌱'};
+    var pvhtml='';
+    DATA.pillars.forEach(function(p){
+      var gc=groupColors[p.group]||'var(--muted)';
+      var gi=groupIcons[p.group]||'📌';
+      pvhtml+='<div class="card" style="border-left:3px solid '+gc+';padding:14px">'
+        +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">'
+        +'<div><span style="font-size:1.1em;margin-right:6px">'+gi+'</span><strong style="color:'+gc+';font-size:0.9em">'+p.name+'</strong></div>'
+        +'<span class="badge '+(p.status==='Active'?'active':'paused')+'" style="font-size:0.65em">'+p.status+'</span>'
+        +'</div>'
+        +'<div style="font-size:0.78em;color:var(--muted);line-height:1.6;font-style:italic">"'+p.vision+'"</div>'
+        +'<div style="margin-top:8px;font-size:0.68em;color:var(--muted);opacity:0.6">'+p.group+'</div>'
+        +'</div>';
+    });
+    pvg.innerHTML=pvhtml;
+  }
+
+  // UPCOMING (deduplicated)
+  var ul=document.getElementById('upcoming-list');
+  var cc2={'Strathmore':C.purple,'Certification':C.pink,'':C.muted};
+  var seen={};
+  var uniqueUpcoming=[];
+  DATA.upcoming.forEach(function(u){
+    var key=u.date+'|'+u.title.trim()+'|'+u.cat;
+    if(!seen[key]){seen[key]=true;uniqueUpcoming.push(u);}
+  });
+  function renderUpcoming(list){
+    var uh='';
+    list.forEach(function(u){
+      var dc=cc2[u.cat]||C.muted;
+      var dl=u.days===0?'today':u.days===1?'tomorrow':u.days+'d';
+      uh+='<div class="upcoming-row"><span class="upcoming-date">'+u.date+'</span><span class="cat-dot" style="background:'+dc+'"></span><span class="upcoming-title">'+u.title+'</span><span class="upcoming-days">'+dl+'</span></div>';
+    });
+    ul.innerHTML=uh||'<div style="padding:20px;text-align:center;color:var(--muted);font-size:0.82em">No items match your filter</div>';
+    var cnt=document.getElementById('upcoming-count');
+    if(cnt) cnt.textContent=list.length+' item'+(list.length!==1?'s':'');
+  }
+  renderUpcoming(uniqueUpcoming);
+  window.filterUpcoming=function(){
+    var q=document.getElementById('upcoming-search').value.toLowerCase();
+    var cat=document.getElementById('upcoming-filter-cat').value;
+    var filtered=uniqueUpcoming.filter(function(u){
+      var matchSearch=!q||u.title.toLowerCase().indexOf(q)>=0;
+      var matchCat=!cat||u.cat===cat;
+      return matchSearch&&matchCat;
+    });
+    renderUpcoming(filtered);
+  };
+
+  // HEALTH CHARTS
+  if(DATA.health && DATA.health.dates){
+    var hd=DATA.health;
+    var hrColors=hd.avgHR.map(function(v){return v>75?C.red:v>70?C.yellow:C.green;});
+    new Chart(document.getElementById('h1'),{type:'bar',data:{labels:hd.dates,datasets:[{data:hd.sleep,backgroundColor:hd.sleepQuality.map(function(q){return q==='Excellent'?C.green:q==='Good'?C.blue:q==='Fair'?C.yellow:C.red;}),borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,min:4,max:10,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('h2'),{type:'bar',data:{labels:hd.dates,datasets:[{data:hd.steps,backgroundColor:C.cyan,borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('h3'),{type:'line',data:{labels:hd.dates,datasets:[{label:'Avg HR',data:hd.avgHR,borderColor:C.red,backgroundColor:'rgba(248,113,113,0.08)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:hrColors,borderWidth:2},{label:'Resting HR',data:hd.restHR,borderColor:C.blue,backgroundColor:'transparent',borderDash:[4,3],fill:false,tension:0.4,pointRadius:2,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:9},boxWidth:10,padding:6}}},scales:{y:{beginAtZero:false,min:40,max:100,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('h4'),{type:'line',data:{labels:hd.dates,datasets:[{data:hd.weight,borderColor:C.orange,backgroundColor:'rgba(251,146,60,0.08)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:C.orange,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,min:75,max:82,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('h5'),{type:'bar',data:{labels:hd.dates,datasets:[{data:hd.distance,backgroundColor:C.green,borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('h6'),{type:'bar',data:{labels:hd.dates,datasets:[{data:hd.calories,backgroundColor:C.yellow,borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('h7'),{type:'bar',data:{labels:hd.dates,datasets:[{data:hd.activeMin,backgroundColor:C.pink,borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('h8'),{type:'line',data:{labels:hd.dates,datasets:[{data:hd.spo2,borderColor:C.cyan,backgroundColor:'rgba(34,211,238,0.08)',fill:true,tension:0.3,pointRadius:3,pointBackgroundColor:C.cyan,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:90,max:100,grid:{color:'#1a1a2e'}},x:{grid:{display:false}}}}});
+    // Health summary
+    var hs=document.getElementById('health-summary');
+    var avgS=Math.round(hd.steps.reduce(function(a,b){return a+b},0)/hd.steps.length);
+    var avgH=Math.round(hd.sleep.reduce(function(a,b){return a+b},0)/hd.sleep.length*10)/10;
+    var avgR=Math.round(hd.restHR.reduce(function(a,b){return a+b},0)/hd.restHR.length);
+    var avgD=Math.round(hd.distance.reduce(function(a,b){return a+b},0)/hd.distance.length*10)/10;
+    var avgC=Math.round(hd.calories.reduce(function(a,b){return a+b},0)/hd.calories.length);
+    [{l:'Avg Sleep',v:avgH+' hrs',c:C.blue},{l:'Avg Steps',v:avgS.toLocaleString(),c:C.cyan},{l:'Resting HR',v:avgR+' bpm',c:C.red},{l:'Avg Distance',v:avgD+' km',c:C.green},{l:'Avg Calories',v:avgC.toLocaleString(),c:C.yellow},{l:'Latest SpO2',v:hd.spo2[hd.spo2.length-1]+'%',c:C.cyan}].forEach(function(s){
+      hs.innerHTML+='<div class="stat"><div class="value" style="color:'+s.c+'">'+s.v+'</div><div class="label">'+s.l+'</div></div>';
+    });
+  }
+}
+
+// ========== VALUE GOALS ==========
+(function(){
+  var el=document.getElementById('vg-grid');
+  if(!el||!DATA.valueGoals) return;
+  var html='';
+  DATA.valueGoals.forEach(function(vg){
+    html+='<div class="pillar-row" style="padding:10px 12px;margin-bottom:6px;background:rgba(167,139,250,0.04);border-radius:8px;border-left:3px solid var(--purple)">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start">'
+      +'<div><div style="font-weight:600;color:var(--purple);font-size:0.95em">'+vg.name+'</div>'
+      +'<div style="font-size:0.75em;color:var(--muted);margin-top:2px">'+vg.pillar+'</div></div>'
+      +'</div>'
+      +'<div style="font-size:0.8em;color:var(--muted);margin-top:6px;line-height:1.5">'+vg.description+'</div>'
+      +'</div>';
+  });
+  el.innerHTML=html;
+})();
+
+// ========== GOAL OUTCOMES ==========
+(function(){
+  var el=document.getElementById('go-list');
+  if(!el||!DATA.goalOutcomes) return;
+  var sc={'Active':'var(--green)','Next Up':'var(--purple)','On Hold':'var(--yellow)','Future':'var(--blue)'};
+  var html='';
+  DATA.goalOutcomes.forEach(function(go){
+    var c=sc[go.status]||'var(--muted)';
+    html+='<div style="padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.02);border-radius:8px;border-left:3px solid '+c+'">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px">'
+      +'<div><div style="font-weight:600;font-size:0.92em;color:'+c+'">'+go.name+'</div>'
+      +'<div style="font-size:0.72em;color:var(--muted);margin-top:2px">'+go.pillar+' · Due: '+go.deadline+'</div></div>'
+      +'<span class="badge '+(go.status==='Active'?'active':go.status==='Next Up'?'next':'hold')+'" style="font-size:0.7em;white-space:nowrap">'+go.status+'</span>'
+      +'</div>'
+      +'<div style="font-size:0.78em;color:var(--muted);margin-top:6px">🎯 '+go.measurable+'</div>'
+      +'<div style="margin-top:8px;display:flex;align-items:center;gap:8px">'
+      +'<div style="flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden">'
+      +'<div style="width:'+go.progress+'%;height:100%;background:linear-gradient(90deg,'+c+','+c+'88);border-radius:3px"></div></div>'
+      +'<span style="font-size:0.75em;font-weight:600;color:'+c+'">'+go.progress+'%</span>'
+      +'</div>'
+      +'</div>';
+  });
+  el.innerHTML=html;
+})();
+
+// ========== ALIGNMENT HEALTH ==========
+(function(){
+  if(!DATA.alignmentHealth) return;
+  var ah=DATA.alignmentHealth;
+  var meter=document.getElementById('alignment-meter');
+  var breakdown=document.getElementById('alignment-breakdown');
+  if(!meter||!breakdown) return;
+
+  // Overall score ring
+  var scoreColor=ah.overallScore>=80?'var(--green)':ah.overallScore>=60?'var(--yellow)':'var(--red)';
+  meter.innerHTML='<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center;padding:16px">'
+    +'<div style="position:relative;width:120px;height:120px">'
+    +'<svg viewBox="0 0 120 120" style="transform:rotate(-90deg)">'
+    +'<circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>'
+    +'<circle cx="60" cy="60" r="52" fill="none" stroke="'+scoreColor+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+Math.round(ah.overallScore*3.27)+' 327"/>'
+    +'</svg>'
+    +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">'
+    +'<span style="font-size:1.8em;font-weight:700;color:'+scoreColor+'">'+ah.overallScore+'%</span>'
+    +'<span style="font-size:0.65em;color:var(--muted)">ALIGNED</span>'
+    +'</div></div>'
+    +'<div style="font-size:0.82em;color:var(--muted);max-width:300px;line-height:1.6">'
+    +'<strong style="color:var(--cyan)">AI → Project → GO → VG → Pillar → Vision</strong><br>'
+    +'Every task should trace up to a life vision. The score measures how complete your chain is.'
+    +'</div></div>';
+
+  // Breakdown cards
+  var items=[
+    {l:'AIs → Project',v:ah.aisWithProjectPct+'%',s:ah.aisWithProject+'/'+ah.totalAIs,c:'var(--purple)',d:'AIs linked to a project'},
+    {l:'Projects → Pillar',v:ah.projectsWithPillarPct+'%',s:ah.projectsWithPillar+'/19',c:'var(--pink)',d:'Projects assigned to a pillar'},
+    {l:'Pillars → Vision',v:ah.pillarsWithVisionPct+'%',s:ah.pillarsWithVision+'/10',c:'var(--cyan)',d:'Pillars with vision statements'},
+    {l:'Value Goals',v:ah.vgFilledPct+'%',s:ah.vgFilled+'/10',c:'var(--green)',d:'VGs filled per pillar'},
+    {l:'Goal Outcomes',v:ah.goFilledPct+'%',s:ah.goFilled+'/10',c:'var(--yellow)',d:'GOs with deadlines & progress'},
+    {l:'Overall',v:ah.overallScore+'%',s:'Weighted',c:scoreColor,d:'Composite alignment score'}
+  ];
+  var bh='';
+  items.forEach(function(it){
+    bh+='<div class="card" style="padding:12px;text-align:center"><div style="font-size:0.72em;color:var(--muted);margin-bottom:6px">'+it.l+'</div>'
+      +'<div style="font-size:1.4em;font-weight:700;color:'+it.c+'">'+it.v+'</div>'
+      +'<div style="font-size:0.68em;color:var(--muted);margin-top:4px">'+it.s+'</div>'
+      +'<div style="font-size:0.65em;color:var(--muted);margin-top:6px;opacity:0.7">'+it.d+'</div></div>';
+  });
+  breakdown.innerHTML=bh;
+})();
+
+// ========== WEEKLY REVIEW ==========
+(function(){
+  if(!DATA.weeklyReview) return;
+  var wr=DATA.weeklyReview;
+  var metrics=document.getElementById('review-metrics');
+  var checklist=document.getElementById('review-checklist');
+  if(!metrics||!checklist) return;
+
+  // Metrics
+  var items=[
+    {l:'Overdue AIs',v:wr.overdueAIs,c:wr.overdueAIs>100?'var(--red)':'var(--yellow)',i:'⚠️'},
+    {l:'AIs w/o Do Date',v:wr.aisNoDoDate,c:wr.aisNoDoDate>500?'var(--red)':'var(--yellow)',i:'📅'},
+    {l:'GOs w/o Deadline',v:wr.goNoDeadline,c:'var(--green)',i:'🎯'},
+    {l:'Pillars w/o Vision',v:wr.pillarsNoVision,c:'var(--green)',i:'👁️'},
+    {l:'Stale Projects',v:wr.projectsStale,c:'var(--yellow)',i:'📁'},
+    {l:'Last Review',v:wr.lastReviewDate,c:'var(--muted)',i:'🔄'}
+  ];
+  var mh='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">';
+  items.forEach(function(it){
+    mh+='<div class="card" style="padding:10px;text-align:center"><div style="font-size:1.1em;margin-bottom:4px">'+it.i+'</div>'
+      +'<div style="font-size:1.2em;font-weight:700;color:'+it.c+'">'+it.v+'</div>'
+      +'<div style="font-size:0.68em;color:var(--muted);margin-top:4px">'+it.l+'</div></div>';
+  });
+  mh+='</div>';
+  metrics.innerHTML=mh;
+
+  // Checklist
+  var tasks=[
+    {t:'Review all overdue AIs — reschedule or archive',critical:wr.overdueAIs>0},
+    {t:'Add Do Dates to '+wr.aisNoDoDate+' undated AIs',critical:wr.aisNoDoDate>100},
+    {t:'Update Goal Outcome progress bars',critical:false},
+    {t:'Check all projects still linked to pillars',critical:false},
+    {t:'Review Value Goals — still aligned with reality?',critical:false},
+    {t:'Clear completed AIs older than 7 days',critical:false},
+    {t:'Verify pillar visions still inspire you',critical:false},
+    {t:'Check cert study progress vs plan',critical:false},
+    {t:'Review health metrics — any trends?',critical:false},
+    {t:'Plan next week\'s top 3 priorities',critical:false}
+  ];
+  var ch='<div style="display:grid;gap:6px">';
+  tasks.forEach(function(tk,i){
+    var bc=tk.critical?'var(--red)':'var(--muted)';
+    ch+='<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,0.02);border-radius:6px;border-left:2px solid '+bc+'">'
+      +'<input type="checkbox" style="accent-color:var(--purple);width:16px;height:16px;cursor:pointer">'
+      +'<span style="font-size:0.82em;color:'+(tk.critical?'var(--yellow)':'var(--text)')+'">'+tk.t+'</span>'
+      +(tk.critical?'<span style="font-size:0.65em;color:var(--red);margin-left:auto;white-space:nowrap">CRITICAL</span>':'')
+      +'</div>';
+  });
+  ch+='</div>';
+  checklist.innerHTML=ch;
+})();
+</script>
+</body>
+</html>
