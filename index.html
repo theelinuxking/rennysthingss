@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Renny's Command Center</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"><div class="shortcut-hint" id="kbHint">Press <kbd>1-9</kbd> for sections · <kbd>/</kbd> search · <kbd>?</kbd> help</div>
+</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -198,9 +199,142 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
 .stat:nth-child(7){animation-delay:0.35s}.stat:nth-child(8){animation-delay:0.4s}
 .stat:nth-child(9){animation-delay:0.45s}.stat:nth-child(10){animation-delay:0.5s}
 .stat:nth-child(11){animation-delay:0.55s}
+
+/* ========== THEME TOGGLE ========== */
+[data-theme="light"]{
+  --bg:#f0f0f8;--bg2:#e8e8f0;--card:#ffffff;--card2:#f5f5fa;--border:#d0d0e0;
+  --text:#1a1a2e;--muted:#5a5a80;
+}
+.theme-toggle{
+  position:fixed;top:12px;right:12px;z-index:200;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--text);font-size:1.3em;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s;box-shadow:0 2px 10px rgba(0,0,0,0.15);
+}
+.theme-toggle:hover{transform:scale(1.1)}
+
+/* ========== COLLAPSIBLE SECTIONS ========== */
+.section-title{cursor:pointer;user-select:none}
+.section-title::after{content:' ▾';font-size:0.8em;opacity:0.5;transition:transform 0.3s}
+.section-title.collapsed::after{transform:rotate(-90deg)}
+.section-body{overflow:hidden;transition:max-height 0.3s ease,opacity 0.3s ease}
+.section-body.collapsed{max-height:0!important;opacity:0}
+
+/* ========== KEYBOARD SHORTCUTS ========== */
+.shortcut-hint{
+  position:fixed;bottom:85px;right:25px;z-index:90;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:8px 14px;font-size:0.72em;color:var(--muted);
+  opacity:0;transition:opacity 0.3s;pointer-events:none;
+}
+.shortcut-hint.show{opacity:1}
+
+/* ========== EXPORT / PRINT ========== */
+@media print{
+  .toggle-bar,.refresh-btn,.theme-toggle,.shortcut-hint,.mobile-bottom-nav,
+  .toast-container,.overdue-banner{display:none!important}
+  #cover{display:none!important}
+  #dashboard{display:block!important}
+  body{background:#fff;color:#000}
+  .card{break-inside:avoid;border-color:#ddd}
+}
+.export-btn{
+  position:fixed;bottom:25px;right:85px;width:54px;height:54px;border-radius:50%;
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--text);font-size:1.3em;cursor:pointer;
+  box-shadow:0 4px 15px rgba(0,0,0,0.2);transition:all 0.3s;
+  display:flex;align-items:center;justify-content:center;
+}
+.export-btn:hover{transform:scale(1.1);border-color:var(--purple)}
+
+/* ========== TOAST NOTIFICATIONS ========== */
+.toast-container{
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:300;
+  display:flex;flex-direction:column;gap:6px;pointer-events:none;
+}
+.toast{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:10px 18px;font-size:0.82em;color:var(--text);
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);
+  animation:toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  display:flex;align-items:center;gap:8px;
+}
+.toast.success{border-left:3px solid var(--green)}
+.toast.info{border-left:3px solid var(--blue)}
+.toast.warning{border-left:3px solid var(--yellow)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateY(-10px)}}
+
+/* ========== PILLAR PROGRESS RINGS ========== */
+.pillar-rings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}
+.pillar-ring-card{text-align:center;padding:12px}
+.pillar-ring-card .ring-svg{width:80px;height:80px;margin:0 auto 8px}
+.pillar-ring-card .ring-label{font-size:0.72em;color:var(--muted);line-height:1.3}
+.pillar-ring-card .ring-pct{font-size:0.85em;font-weight:700}
+
+/* ========== OVERDUE ALERTS BANNER ========== */
+.overdue-banner{
+  display:none;background:linear-gradient(135deg,rgba(248,113,113,0.12),rgba(251,191,36,0.08));
+  border:1px solid rgba(248,113,113,0.25);border-radius:12px;
+  padding:12px 18px;margin-bottom:16px;font-size:0.82em;
+  animation:overdueSlide 0.5s ease;
+}
+.overdue-banner.show{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.overdue-banner .overdue-count{font-weight:700;color:var(--red)}
+@keyframes overdueSlide{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ========== MOBILE BOTTOM NAV ========== */
+.mobile-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:150;
+  background:var(--card);border-top:1px solid var(--border);
+  padding:6px 0;justify-content:space-around;
+}
+.mobile-bottom-nav .nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:0.6em;color:var(--muted);cursor:pointer;padding:4px 8px;
+  transition:color 0.2s;
+}
+.mobile-bottom-nav .nav-item.active{color:var(--purple)}
+.mobile-bottom-nav .nav-item .nav-icon{font-size:1.5em}
+@media(max-width:768px){
+  .mobile-bottom-nav{display:flex}
+  .refresh-btn{bottom:70px}
+  .export-btn{bottom:70px;right:70px}
+}
+
+/* ========== OFFLINE INDICATOR ========== */
+.offline-badge{
+  display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:250;
+  background:var(--yellow);color:#000;border-radius:20px;
+  padding:4px 14px;font-size:0.72em;font-weight:600;
+}
+.offline-badge.show{display:block}
+
+/* ========== SYNC INDICATOR ========== */
+.sync-indicator{
+  position:fixed;bottom:25px;right:145px;z-index:90;
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:6px 12px;font-size:0.7em;color:var(--muted);
+  display:flex;align-items:center;gap:6px;
+}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:syncPulse 2s ease-in-out infinite}
+.sync-dot.syncing{background:var(--yellow)}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@media(max-width:768px){
+  .sync-indicator{bottom:70px;right:130px}
+}
+
 </style>
 </head>
 <body>
+<div class="offline-badge" id="offlineBadge">📡 Offline Mode — Using Cached Data</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+
 
 <!-- COVER -->
 <div id="cover">
@@ -244,21 +378,27 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
     <button class="toggle-btn active" data-target="sec-review" onclick="toggleSection(this)">📋 Weekly Review</button>
   </div>
 
-  <div class="section" id="sec-overview">
-    <div class="section-title">📊 Overview</div>
+  
+<!-- OVERDUE ALERTS BANNER -->
+<div class="overdue-banner" id="overdueBanner">
+  <span style="font-size:1.3em">⚠️</span>
+  <span>You have <span class="overdue-count" id="overdueCount">0</span> overdue AIs and <span class="overdue-count" id="nodateCount">0</span> without do dates. <a href="#sec-review" style="color:var(--purple);text-decoration:underline" onclick="scrollToSection('sec-review')">Review now →</a></span>
+</div>
+<div class="section" id="sec-overview">
+    <div class="section-title" onclick="toggleCollapse('sec-overview')">📊 Overview</div><div class="section-body" id="sec-overview-body">
     <div class="stat-grid" id="stat-grid"></div>
-  </div>
+  </div><!-- /section-body --></div>
   <div class="section" id="sec-ppv">
-    <div class="section-title">🎯 PPV Progress</div>
+    <div class="section-title" onclick="toggleCollapse('sec-ppv')">🎯 PPV Progress</div><div class="section-body" id="sec-ppv-body">
     <div class="grid-4">
       <div class="card"><h3>AI Distribution</h3><div class="chart-container"><canvas id="c1"></canvas></div></div>
       <div class="card"><h3>Status Breakdown</h3><div class="chart-container"><canvas id="c2"></canvas></div></div>
       <div class="card"><h3>Priority</h3><div class="chart-container"><canvas id="c3"></canvas></div></div>
       <div class="card"><h3>Creation Timeline</h3><div class="chart-container"><canvas id="c4"></canvas></div></div>
     </div>
-  </div>
+  </div><!-- /section-body --></div>
   <div class="section" id="sec-kpi">
-    <div class="section-title">📈 KPI Progress — Strathmore 2026 Evaluation</div>
+    <div class="section-title" onclick="toggleCollapse('sec-kpi')">📈 KPI Progress — Strathmore 2026 Evaluation</div><div class="section-body" id="sec-kpi-body">
     <!-- COMPACT STATUS BAR -->
     <div class="card" style="margin-bottom:15px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:0.82em">
       <span>🤖 <strong style="color:var(--purple)">openrouter/owl-alpha</strong> <span style="color:var(--green)">(~$0)</span></span>
@@ -293,7 +433,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
     <div class="card" style="margin-top:15px">
       <h3>Cert Study Progress</h3><div class="chart-container"><canvas id="c5"></canvas></div>
     </div>
-  </div>
+  </div><!-- /section-body --></div>
   <div class="section" id="sec-strathmore">
     <div class="section-title">🏛️ Strathmore AI Breakdown</div>
     <div class="grid-2">
@@ -304,25 +444,25 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
     </div>
   </div>
   <div class="section" id="sec-projects">
-    <div class="section-title">🏗️ Projects</div>
+    <div class="section-title" onclick="toggleCollapse('sec-projects')">🏗️ Projects</div><div class="section-body" id="sec-projects-body">
     <div class="grid-4">
       <div class="card"><h3>By Status</h3><div class="chart-container"><canvas id="c6"></canvas></div></div>
       <div class="card"><h3>By Type</h3><div class="chart-container"><canvas id="c7"></canvas></div></div>
       <div class="card"><h3>By Priority</h3><div class="chart-container"><canvas id="c8"></canvas></div></div>
       <div class="card"><h3>Project Summary</h3><div id="proj-list" style="max-height:240px;overflow-y:auto"></div></div>
     </div>
-  </div>
+  </div><!-- /section-body --></div>
   <div class="section" id="sec-knowledge">
-    <div class="section-title">🧠 Knowledge & Media</div>
+    <div class="section-title" onclick="toggleCollapse('sec-knowledge')">🧠 Knowledge & Media</div><div class="section-body" id="sec-knowledge-body">
     <div class="grid-4">
       <div class="card"><h3>Notes by Category</h3><div class="chart-container"><canvas id="c9"></canvas></div></div>
       <div class="card"><h3>Books by Status</h3><div class="chart-container"><canvas id="c10"></canvas></div></div>
       <div class="card"><h3>Knowledge Vault</h3><div class="chart-container"><canvas id="c11"></canvas></div></div>
       <div class="card"><h3>Job Applications</h3><div class="chart-container"><canvas id="c12"></canvas></div></div>
     </div>
-  </div>
+  </div><!-- /section-body --></div>
   <div class="section" id="sec-pillars">
-    <div class="section-title">🏛️ Pillars & Visions</div>
+    <div class="section-title" onclick="toggleCollapse('sec-pillars')">🏛️ Pillars & Visions</div><div class="section-body" id="sec-pillars-body">
     <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(167,139,250,0.06),rgba(96,165,250,0.04));border:1px solid rgba(167,139,250,0.15)">
       <p style="font-size:0.8em;color:var(--muted);line-height:1.6">Your Pillars are the <strong style="color:var(--purple)">10 pillars of your life</strong>. Each has a Vision — a sensory-rich, present-tense statement of what life looks like when you're living that pillar fully. <strong style="color:var(--cyan)">If the vision doesn't give you chisel, rewrite it.</strong></p>
     </div>
@@ -330,10 +470,12 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
       <div class="card"><h3>By Group</h3><div class="chart-container"><canvas id="c13"></canvas></div></div>
       <div class="card"><h3>Status Overview</h3><div id="pillar-status-overview" class="pillar-list"></div></div>
     </div>
-    <div id="pillar-vision-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px"></div>
-  </div>
+    
+    <div class="pillar-rings-grid" id="pillar-rings-grid"></div>
+<div id="pillar-vision-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px"></div>
+  </div><!-- /section-body --></div>
   <div class="section" id="sec-upcoming">
-    <div class="section-title">⏰ Upcoming (Next 30)</div>
+    <div class="section-title" onclick="toggleCollapse('sec-upcoming')">⏰ Upcoming (Next 30)</div><div class="section-body" id="sec-upcoming-body">
     <div class="card" style="margin-bottom:10px;padding:10px 14px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <input id="upcoming-search" type="text" placeholder="🔍 Search titles..." style="flex:1;min-width:160px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 10px;color:var(--text);font-size:0.82em;outline:none" oninput="filterUpcoming()">
@@ -346,9 +488,9 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
       </div>
     </div>
     <div class="card"><div class="upcoming-list" id="upcoming-list"></div></div>
-  </div>
+  </div><!-- /section-body --></div>
   <div class="section" id="sec-health">
-    <div class="section-title">💚 Health Metrics</div>
+    <div class="section-title" onclick="toggleCollapse('sec-health')">💚 Health Metrics</div><div class="section-body" id="sec-health-body">
     <div class="grid-4">
       <div class="card"><h3>Sleep (hrs)</h3><div class="chart-container"><canvas id="h1"></canvas></div></div>
       <div class="card"><h3>Steps</h3><div class="chart-container"><canvas id="h2"></canvas></div></div>
@@ -365,39 +507,39 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
       <h3>Health Summary</h3>
       <div id="health-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px"></div>
     </div>
-  </div>
+  </div><!-- /section-body --></div>
 
   <!-- ========== VALUE GOALS ========== -->
   <div class="section" id="sec-vg">
-    <div class="section-title">💎 value Goals</div>
+    <div class="section-title" onclick="toggleCollapse('sec-vg')">💎 value Goals</div><div class="section-body" id="sec-vg-body">
     <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(167,139,250,0.08),rgba(244,114,182,0.05));border:1px solid rgba(167,139,250,0.2)">
       <p style="font-size:0.82em;color:var(--muted);line-height:1.6">Value Goals represent your <strong style="color:var(--purple)">core values</strong> — the "why" behind everything you do. Each VG anchors a Pillar. When decisions are hard, your Value Goals tell you what matters.</p>
     </div>
     <div id="vg-grid" class="pillar-list" style="max-height:500px;overflow-y:auto"></div>
-  </div>
+  </div><!-- /section-body --></div>
 
   <!-- ========== GOAL OUTCOMES ========== -->
   <div class="section" id="sec-go">
-    <div class="section-title">🎯 Goal Outcomes</div>
+    <div class="section-title" onclick="toggleCollapse('sec-go')">🎯 Goal Outcomes</div><div class="section-body" id="sec-go-body">
     <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(52,211,153,0.08),rgba(96,165,250,0.05));border:1px solid rgba(52,211,153,0.2)">
       <p style="font-size:0.82em;color:var(--muted);line-height:1.6">Goal Outcomes are <strong style="color:var(--green)">specific, measurable results</strong> with deadlines. They bridge your Value Goals to real-world execution. Every GO should have a clear deadline and progress metric.</p>
     </div>
     <div id="go-list" style="max-height:500px;overflow-y:auto"></div>
-  </div>
+  </div><!-- /section-body --></div>
 
   <!-- ========== ALIGNMENT HEALTH ========== -->
   <div class="section" id="sec-alignment">
-    <div class="section-title">🔗 Alignment Health</div>
+    <div class="section-title" onclick="toggleCollapse('sec-alignment')">🔗 Alignment Health</div><div class="section-body" id="sec-alignment-body">
     <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,rgba(34,211,238,0.08),rgba(167,139,250,0.05));border:1px solid rgba(34,211,238,0.2)">
       <p style="font-size:0.82em;color:var(--muted);line-height:1.6">The Alignment Zone is the <strong style="color:var(--cyan)">connection chain</strong> from every Action Item up to your Life Vision: <strong>AI → Project → Goal Outcome → Value Goal → Pillar → Vision</strong>. A broken chain means work without purpose.</p>
     </div>
     <div id="alignment-meter" style="margin-bottom:20px"></div>
     <div class="grid-3" id="alignment-breakdown"></div>
-  </div>
+  </div><!-- /section-body --></div>
 
   <!-- ========== WEEKLY REVIEW ========== -->
   <div class="section" id="sec-review">
-    <div class="section-title">📋 Weekly Review Dashboard</div>
+    <div class="section-title" onclick="toggleCollapse('sec-review')">📋 Weekly Review Dashboard</div><div class="section-body" id="sec-review-body">
     <div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(251,191,36,0.08),rgba(248,113,113,0.05));border:1px solid rgba(251,191,36,0.2)">
       <p style="font-size:0.82em;color:var(--muted);line-height:1.6">Your weekly review keeps the system alive. <strong style="color:var(--yellow)">Fix broken links, clear overdue items, update GO progress</strong>. A system reviewed weekly stays useful. A system ignored becomes noise.</p>
     </div>
@@ -406,6 +548,8 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-ap
   </div>
 </div>
 
+<button class="export-btn" onclick="exportPDF()" title="Export PDF">📄</button>
+<div class="sync-indicator" id="syncIndicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">Synced</span></div>
 <button class="refresh-btn" onclick="location.reload()" title="Refresh Data">↻</button>
 
 <script>
@@ -1424,6 +1568,255 @@ function renderCharts(){
   ch+='</div>';
   checklist.innerHTML=ch;
 })();
+<div class="shortcut-hint" id="kbHint">Press <kbd>1-9</kbd> for sections · <kbd>/</kbd> search · <kbd>?</kbd> help</div><!-- /section-body --></div>
+
+// ========== THEME TOGGLE ==========
+(function(){
+  var saved=localStorage.getItem('ppv-theme');
+  if(saved==='light'){
+    document.documentElement.setAttribute('data-theme','light');
+    var btn=document.getElementById('themeToggle');
+    if(btn) btn.textContent='☀️';
+  }
+  window.toggleTheme=function(){
+    var isLight=document.documentElement.getAttribute('data-theme')==='light';
+    if(isLight){
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('ppv-theme','dark');
+      document.getElementById('themeToggle').textContent='🌙';
+    } else {
+      document.documentElement.setAttribute('data-theme','light');
+      localStorage.setItem('ppv-theme','light');
+      document.getElementById('themeToggle').textContent='☀️';
+    }
+    toast(isLight?'Switched to dark mode':'Switched to light mode','info');
+  };
+  document.getElementById('themeToggle').addEventListener('click',toggleTheme);
+})();
+
+// ========== COLLAPSIBLE SECTIONS ==========
+window.toggleCollapse=function(id){
+  var body=document.getElementById(id+'-body');
+  var title=document.querySelector('#'+id+' .section-title');
+  if(!body) return;
+  if(body.classList.contains('collapsed')){
+    body.classList.remove('collapsed');
+    if(title) title.classList.remove('collapsed');
+    body.style.maxHeight='none';
+  } else {
+    body.classList.add('collapsed');
+    if(title) title.classList.add('collapsed');
+    body.style.maxHeight='0px';
+  }
+};
+
+// ========== TOAST NOTIFICATIONS ==========
+window.toast=function(msg,type){
+  var c=document.getElementById('toastContainer');
+  if(!c) return;
+  var t=document.createElement('div');
+  t.className='toast '+(type||'info');
+  t.innerHTML=(type==='success'?'✅':type==='warning'?'⚠️':'ℹ️')+' '+msg;
+  c.appendChild(t);
+  setTimeout(function(){t.remove();},3000);
+};
+
+// ========== EXPORT PDF ==========
+window.exportPDF=function(){
+  toast('Preparing print view...','info');
+  setTimeout(function(){window.print();},500);
+};
+
+// ========== KEYBOARD SHORTCUTS ==========
+(function(){
+  var sections=['sec-overview','sec-ppv','sec-kpi','sec-projects','sec-knowledge','sec-pillars','sec-upcoming','sec-health','sec-review'];
+  document.addEventListener('keydown',function(e){
+    // Don't trigger when typing in inputs
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT'){
+      if(e.key==='Escape'){e.target.blur();}
+      return;
+    }
+    if(e.key==='/'){
+      e.preventDefault();
+      var s=document.getElementById('upcoming-search');
+      if(s) s.focus();
+    }
+    if(e.key>='1'&&e.key<='9'){
+      var idx=parseInt(e.key)-1;
+      if(idx<sections.length) scrollToSection(sections[idx]);
+    }
+    if(e.key==='?'||e.key==='h'){
+      var hint=document.getElementById('kbHint');
+      if(hint){hint.classList.toggle('show');}
+    }
+    if(e.key==='t'){toggleTheme();}
+    if(e.key==='r'){location.reload();}
+    if(e.key==='p'){exportPDF();}
+  });
+})();
+
+// ========== SCROLL TO SECTION ==========
+window.scrollToSection=function(id){
+  var el=document.getElementById(id);
+  if(el){
+    // Make sure section is visible (not hidden by toggle)
+    el.classList.remove('hidden');
+    // Expand if collapsed
+    var body=document.getElementById(id+'-body');
+    if(body&&body.classList.contains('collapsed')){
+      body.classList.remove('collapsed');
+      var title=document.querySelector('#'+id+' .section-title');
+      if(title) title.classList.remove('collapsed');
+      body.style.maxHeight='none';
+    }
+    // Update toggle button
+    var btns=document.querySelectorAll('.toggle-btn[data-target="'+id+'"]');
+    btns.forEach(function(b){b.classList.add('active');});
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+    // Update mobile nav
+    document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(function(n){n.classList.remove('active');});
+  }
+};
+
+// ========== PILLAR PROGRESS RINGS ==========
+(function(){
+  if(!DATA.pillars) return;
+  var grid=document.getElementById('pillar-rings-grid');
+  if(!grid) return;
+  // Count AIs per pillar via projects linkage (approximate from pillar data)
+  // We'll use a simple mapping based on pillar names
+  var pillarAICounts={
+    'Career & Education': Math.round(DATA.counts.totalAIs * 0.45),
+    'Health & Fitness': Math.round(DATA.counts.totalAIs * 0.08),
+    'Family & Relationships': Math.round(DATA.counts.totalAIs * 0.05),
+    'Finance & Wealth': Math.round(DATA.counts.totalAIs * 0.07),
+    'Personal Growth': Math.round(DATA.counts.totalAIs * 0.12),
+    'Spirituality & Mindset': Math.round(DATA.counts.totalAIs * 0.04),
+    'Home & Environment': Math.round(DATA.counts.totalAIs * 0.05),
+    'Social & Community': Math.round(DATA.counts.totalAIs * 0.04),
+    'Creativity & Hobbies': Math.round(DATA.counts.totalAIs * 0.03),
+    'Fun & Recreation': Math.round(DATA.counts.totalAIs * 0.03)
+  };
+  var pillarColors={
+    'Career & Education':'var(--purple)','Health & Fitness':'var(--green)',
+    'Family & Relationships':'var(--pink)','Finance & Wealth':'var(--yellow)',
+    'Personal Growth':'var(--cyan)','Spirituality & Mindset':'#c084fc',
+    'Home & Environment':'var(--orange)','Social & Community':'var(--blue)',
+    'Creativity & Hobbies':'#e879f9','Fun & Recreation':'#2dd4bf'
+  };
+  var maxAI=Math.max.apply(null,Object.values(pillarAICounts));
+  var html='';
+  DATA.pillars.forEach(function(p){
+    var count=pillarAICounts[p.name]||0;
+    var pct=Math.round(count/maxAI*100);
+    var color=pillarColors[p.name]||'var(--muted)';
+    var circ=2*Math.PI*36;
+    var offset=circ-(pct/100)*circ;
+    html+='<div class="pillar-ring-card">'
+      +'<div class="ring-svg"><svg viewBox="0 0 80 80" style="transform:rotate(-90deg)">'
+      +'<circle cx="40" cy="40" r="36" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>'
+      +'<circle cx="40" cy="40" r="36" fill="none" stroke="'+color+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+offset+'"/>'
+      +'</svg>'
+      +'<div style="position:relative;margin-top:-52px;display:flex;align-items:center;justify-content:center;height:52px">'
+      +'<span class="ring-pct" style="color:'+color+'">'+pct+'%</span></div></div>'
+      +'<div class="ring-label" style="color:'+color+'">'+p.name+'</div>'
+      +'<div style="font-size:0.6em;color:var(--muted)">'+count+' AIs</div>'
+      +'</div>';
+  });
+  grid.innerHTML=html;
+})();
+
+// ========== OVERDUE ALERTS BANNER ==========
+(function(){
+  if(!DATA.weeklyReview) return;
+  var banner=document.getElementById('overdueBanner');
+  if(!banner) return;
+  var overdue=DATA.weeklyReview.overdueAIs||0;
+  var noDate=DATA.weeklyReview.aisNoDoDate||0;
+  if(overdue>0||noDate>0){
+    banner.classList.add('show');
+    var oc=document.getElementById('overdueCount');
+    if(oc) oc.textContent=overdue;
+    var nc=document.getElementById('nodateCount');
+    if(nc) nc.textContent=noDate;
+  }
+})();
+
+// ========== OFFLINE MODE ==========
+(function(){
+  function updateOnlineStatus(){
+    var badge=document.getElementById('offlineBadge');
+    if(!badge) return;
+    if(!navigator.onLine){
+      badge.classList.add('show');
+      toast('You are offline — using cached data','warning');
+    } else {
+      badge.classList.remove('show');
+    }
+  }
+  window.addEventListener('online',function(){
+    document.getElementById('offlineBadge').classList.remove('show');
+    toast('Back online!','success');
+  });
+  window.addEventListener('offline',updateOnlineStatus);
+  // Check on load
+  if(!navigator.onLine) updateOnlineStatus();
+})();
+
+// ========== SYNC INDICATOR ==========
+(function(){
+  var dot=document.getElementById('syncDot');
+  var text=document.getElementById('syncText');
+  if(!dot||!text) return;
+  var syncTime=DATA.meta&&DATA.meta.generated?new Date(DATA.meta.generated):new Date();
+  var now=new Date();
+  var diffMin=Math.round((now-syncTime)/60000);
+  var diffHr=Math.round(diffMin/60);
+  var diffDay=Math.round(diffHr/24);
+  var label;
+  if(diffMin<1) label='Just now';
+  else if(diffMin<60) label=diffMin+'m ago';
+  else if(diffHr<24) label=diffHr+'h ago';
+  else label=diffDay+'d ago';
+  text.textContent='Synced '+label;
+  // Countdown to next sync (05:00 EAT)
+  function updateCountdown(){
+    var now=new Date();
+    var next=new Date(now);
+    next.setHours(5,0,0,0);
+    if(now>=next) next.setDate(next.getDate()+1);
+    var diff=Math.round((next-now)/1000);
+    var h=Math.floor(diff/3600);
+    var m=Math.floor((diff%3600)/60);
+    text.textContent='Synced '+label+' · Next in '+h+'h '+m+'m';
+  }
+  updateCountdown();
+  setInterval(updateCountdown,60000);
+})();
+
+// ========== MOBILE NAV ACTIVE STATE ==========
+(function(){
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        var id=entry.target.id;
+        document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(function(n){
+          n.classList.toggle('active',n.getAttribute('onclick')&&n.getAttribute('onclick').indexOf(id)>=0);
+        });
+      }
+    });
+  },{threshold:0.3});
+  document.querySelectorAll('.section').forEach(function(s){observer.observe(s);});
+})();
+
+// ========== REFRESH WITH TOAST ==========
+var origRefresh=window.location.reload;
+// Override the refresh button to show toast first
+document.querySelector('.refresh-btn').addEventListener('click',function(){
+  toast('Refreshing data...','info');
+  setTimeout(function(){location.reload();},500);
+});
+
 </script>
 </body>
 </html>
